@@ -8,11 +8,13 @@ class SPECIES():
     CAT = 'cat'
     BIRD = 'bird'
     HAMSTER = 'hamster'
+    OTHER = 'other'
 
 SPECIES_CHOICES = [(SPECIES.DOG, SPECIES.DOG),
                    (SPECIES.CAT, SPECIES.CAT),
                    (SPECIES.BIRD, SPECIES.BIRD),
-                   (SPECIES.HAMSTER, SPECIES.HAMSTER)]
+                   (SPECIES.HAMSTER, SPECIES.HAMSTER),
+                   (SPECIES.OTHER, SPECIES.OTHER)]
 
 class Pet(models.Model):
     name = models.CharField(max_length=100, blank=False)
@@ -65,7 +67,6 @@ class SittingRequest(models.Model):
     client = models.ForeignKey(User, related_name='requests', on_delete=models.CASCADE)
     provider = models.ForeignKey(User, related_name='jobs', on_delete=models.CASCADE, null=True)
     state = models.CharField(choices=REQUEST_STATE_CHOICES, default=REQUEST_STATE.UNASSIGNED, max_length=100)
-    price = models.PositiveIntegerField()
     start = models.DateTimeField()
     end = models.DateTimeField()
     description = models.CharField(max_length=1000, null=True)
@@ -87,5 +88,6 @@ class Application(models.Model):
     request = models.ForeignKey(SittingRequest, related_name='applications', on_delete=models.CASCADE)
     provider = models.ForeignKey(User, related_name='applications', on_delete=models.CASCADE)
     message = models.CharField(max_length=1000)
+    price = models.PositiveIntegerField()
     state = models.CharField(choices=APPLICATION_STATE_CHOICES, default=APPLICATION_STATE.SENT, max_length=100)
     created = models.DateTimeField(auto_now_add=True)

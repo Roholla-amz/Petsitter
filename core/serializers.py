@@ -14,7 +14,7 @@ class SittingRequestSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = SittingRequest
-        fields = ['id', 'service_type', 'state', 'price', 'start', 'end', 'client', 'provider', 'created']
+        fields = ['id', 'description', 'service_type', 'state', 'start', 'end', 'client', 'provider', 'created']
         read_only_fields = ['client', 'provider', 'client', 'created']
 
 
@@ -35,7 +35,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Application
-        fields = ['id', 'request', 'provider', 'message', 'state', 'created']
+        fields = ['id', 'request', 'provider', 'message', 'price' 'state', 'created']
         read_only_fields = ['provider', 'created']
 
 class RequestDetailSerializer(serializers.ModelSerializer):
@@ -43,4 +43,4 @@ class RequestDetailSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = SittingRequest
-        fields = ['id', 'service_type', 'state', 'price', 'start', 'end', 'client', 'provider', 'created', 'applications']
+        fields = ['id', 'description', 'service_type', 'state', 'start', 'end', 'client', 'provider', 'created', 'applications']
