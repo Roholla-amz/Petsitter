@@ -84,6 +84,9 @@ class ListJobs(generics.ListAPIView):
         user = self.request.user
         return SittingRequest.objects.exclude(client=user)
     
+    
+# Application views
+    
 class ListCreateApplication(generics.ListCreateAPIView):
     serializer_class = ApplicationSerializer
     permission_classes = [IsAuthenticated]

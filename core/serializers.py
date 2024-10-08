@@ -35,11 +35,19 @@ class ApplicationSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Application
-        fields = ['id', 'request', 'provider', 'message', 'price' 'state', 'created']
+        fields = ['id', 'request', 'provider', 'message', 'price', 'state', 'created']
+        read_only_fields = ['provider', 'created']
+
+class ApplicationDetailSerializer(serializers.ModelSerializer):
+    provider = UserSerializer()
+
+    class Meta:
+        model = Application
+        fields = ['id', 'request', 'provider', 'message', 'price', 'state', 'created']
         read_only_fields = ['provider', 'created']
 
 class RequestDetailSerializer(serializers.ModelSerializer):
-    applications = ApplicationSerializer(many=True, read_only=True)
+    applications = ApplicationDetailSerializer(many=True, read_only=True)
 
     class Meta:
         model = SittingRequest
