@@ -117,6 +117,13 @@ def chooseApplicant(request: Request):
         application.save()
 
         Application.objects.filter(request=req).exclude(id=application.id).update(state=APPLICATION_STATE.REJECTED)
-
-
+    
     return Response()
+
+# Profile view
+class RetrieveUpdateProfile(generics.RetrieveUpdateAPIView):
+    serializer_class = ProfileSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_object(self):
+        return Profile.objects.get(user=self.request.user)

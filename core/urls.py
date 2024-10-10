@@ -12,6 +12,7 @@ urlpatterns = [
     path('jobs/', views.ListJobs.as_view()),
     path('application/', views.ListCreateApplication.as_view()),
     path('application/choose', views.chooseApplicant),
+    path('profile/', views.RetrieveUpdateProfile.as_view()),
 ]
 
 urlpatterns = format_suffix_patterns(urlpatterns)

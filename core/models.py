@@ -3,6 +3,16 @@ from datetime import date
 from django.db import models
 from django.contrib.auth.models import User
 
+class Profile(models.Model):
+    user = models.OneToOneField(User, related_name='profile', on_delete=models.CASCADE)
+    first_name = models.CharField(max_length=50, null=True)
+    last_name = models.CharField(max_length=50, null=True)
+    phone_number = models.CharField(max_length=11, null=True)
+    email = models.CharField(max_length=50, null=True)
+    city = models.CharField(max_length=50, null=True)
+    address = models.TextField(null=True)
+
+
 class SPECIES():
     DOG = 'dog'
     CAT = 'cat'

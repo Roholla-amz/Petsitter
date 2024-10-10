@@ -11,10 +11,11 @@ class PetSerializer(serializers.ModelSerializer):
         read_only_fields = ['owner']
 
 class SittingRequestSerializer(serializers.ModelSerializer):
+    type = serializers.CharField(source='service_type')
 
     class Meta:
         model = SittingRequest
-        fields = ['id', 'description', 'service_type', 'state', 'start', 'end', 'client', 'provider', 'created']
+        fields = ['id', 'description', 'type', 'state', 'start', 'end', 'client', 'provider', 'created']
         read_only_fields = ['client', 'provider', 'client', 'created']
 
 
@@ -22,6 +23,7 @@ class UserSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         user = User.objects.create_user(**validated_data)
+        Profile.objects.create(user=user)
         return user
 
     class Meta:
@@ -48,7 +50,16 @@ class ApplicationDetailSerializer(serializers.ModelSerializer):
 
 class RequestDetailSerializer(serializers.ModelSerializer):
     applications = ApplicationDetailSerializer(many=True, read_only=True)
+    type = serializers.CharField(source='service_type')
 
     class Meta:
         model = SittingRequest
-        fields = ['id', 'description', 'service_type', 'state', 'start', 'end', 'client', 'provider', 'created', 'applications']
+        fields = ['id', 'description', 'type', 'state', 'start', 'end', 'client', 'provider', 'created', 'applications']
+
+class ProfileSerializer(serializers.ModelSerializer):
+    firstName = serializers.CharField(source='first_name')
+    lastName = serializers.CharField(source='last_name')
+    phone = serializers.CharField(source='phone_number')
+    class Meta:
+        model = Profile
+        fields = ['id', 'firstName', 'lastName', 'phone', 'city', 'email', 'address']
