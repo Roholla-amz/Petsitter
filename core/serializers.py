@@ -19,7 +19,16 @@ class SittingRequestSerializer(serializers.ModelSerializer):
         read_only_fields = ['client', 'provider', 'client', 'created']
 
 
+class ProfileSerializer(serializers.ModelSerializer):
+    firstName = serializers.CharField(source='first_name')
+    lastName = serializers.CharField(source='last_name')
+    phone = serializers.CharField(source='phone_number')
+    class Meta:
+        model = Profile
+        fields = ['id', 'firstName', 'lastName', 'phone', 'city', 'email', 'address']
+
 class UserSerializer(serializers.ModelSerializer):
+    profile = ProfileSerializer(read_only=True)
 
     def create(self, validated_data):
         user = User.objects.create_user(**validated_data)
@@ -28,7 +37,7 @@ class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ['id', 'username', 'password']
+        fields = ['id', 'username', 'password', 'profile']
         extra_kwargs = {'password': {'write_only': True}}
 
 
@@ -56,10 +65,10 @@ class RequestDetailSerializer(serializers.ModelSerializer):
         model = SittingRequest
         fields = ['id', 'description', 'type', 'state', 'start', 'end', 'client', 'provider', 'created', 'applications']
 
-class ProfileSerializer(serializers.ModelSerializer):
-    firstName = serializers.CharField(source='first_name')
-    lastName = serializers.CharField(source='last_name')
-    phone = serializers.CharField(source='phone_number')
+class JobSerializer(serializers.ModelSerializer):
+    type = serializers.CharField(source='service_type')
+    client = UserSerializer()
+
     class Meta:
-        model = Profile
-        fields = ['id', 'firstName', 'lastName', 'phone', 'city', 'email', 'address']
+        model = SittingRequest
+        fields = ['id', 'description', 'type', 'state', 'start', 'end', 'client', 'provider', 'created']

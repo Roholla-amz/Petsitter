@@ -1,6 +1,5 @@
 from django.contrib.auth.models import User
-#from django.http import HttpResponse
-#from django.core.handlers.wsgi import WSGIRequest
+from django.utils.dateparse import parse_datetime
 
 from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated, AllowAny, IsAdminUser
@@ -77,12 +76,35 @@ class UserRequestDetail(generics.RetrieveAPIView):
     permission_classes = [IsAuthenticated]
 
 class ListJobs(generics.ListAPIView):
-    serializer_class = SittingRequestSerializer
+    serializer_class = JobSerializer
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
         user = self.request.user
-        return SittingRequest.objects.exclude(client=user)
+        queryset = SittingRequest.objects.exclude(client=user)
+
+        address = self.request.query_params.get('address')
+        type = self.request.query_params.get('type')
+        from_date = self.request.query_params.get('from')
+        to_date = self.request.query_params.get('to')
+
+        if type:
+            queryset = queryset.filter(service_type=type)
+        if address:
+            queryset = queryset.filter(client__profile__address__icontains=address)
+        
+        if from_date:
+            from_date = parse_datetime(from_date)
+            if from_date:
+                queryset = queryset.filter(start__gte=from_date)
+
+        
+        if to_date:
+            to_date = parse_datetime(to_date)
+            if to_date:
+                queryset = queryset.filter(end__lte=to_date)
+        
+        return queryset
     
     
 # Application views
