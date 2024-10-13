@@ -139,8 +139,64 @@ def chooseApplicant(request: Request):
         application.save()
 
         Application.objects.filter(request=req).exclude(id=application.id).update(state=APPLICATION_STATE.REJECTED)
+        return Response()
     
-    return Response()
+    return Response(status=400)
+
+@api_view(['POST'])
+def rejectApplicant(request: Request):
+    data = request.data
+
+    application = Application.objects.get(id=data['application'])
+
+    if (application.state == APPLICATION_STATE.SENT):
+        application.state = APPLICATION_STATE.REJECTED
+        application.save()
+        return Response()
+    
+    return Response(status=400)
+
+@api_view(['POST'])
+def cancelRequest(request: Request):
+    data = request.data
+
+    req = SittingRequest.objects.get(id=data['request'])
+
+    if (req.state == REQUEST_STATE.UNASSIGNED):
+        req.state = REQUEST_STATE.CANCELLED
+        req.save()
+
+        Application.objects.filter(request=req).update(state=APPLICATION_STATE.CANCELLED)
+        return Response()
+    
+    return Response(status=400)
+
+@api_view(['POST'])
+def startRequest(request: Request):
+    data = request.data
+
+    req = SittingRequest.objects.get(id=data['request'])
+
+    if (req.state == REQUEST_STATE.ASSIGNED):
+        req.state = REQUEST_STATE.IN_PROGRESS
+        req.save()    
+        return Response()
+    
+    return Response(status=400)
+
+
+@api_view(['POST'])
+def compeleteRequest(request: Request):
+    data = request.data
+
+    req = SittingRequest.objects.get(id=data['request'])
+
+    if (req.state == REQUEST_STATE.IN_PROGRESS):
+        req.state = REQUEST_STATE.COMPLETED
+        req.save()    
+        return Response()
+    
+    return Response(status=400)
 
 # Profile view
 class RetrieveUpdateProfile(generics.RetrieveUpdateAPIView):
@@ -149,3 +205,14 @@ class RetrieveUpdateProfile(generics.RetrieveUpdateAPIView):
 
     def get_object(self):
         return Profile.objects.get(user=self.request.user)
+    
+# Review view
+class CreateReview(generics.CreateAPIView):
+    serializer_class = ReviewSerializer
+    permission_classes = [IsAuthenticated]
+
+    def perform_create(self, serializer):
+        if serializer.is_valid():
+            serializer.save(reviewer=self.request.user)
+        else:
+            print(serializer.errors)

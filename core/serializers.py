@@ -72,3 +72,10 @@ class JobSerializer(serializers.ModelSerializer):
     class Meta:
         model = SittingRequest
         fields = ['id', 'description', 'type', 'state', 'start', 'end', 'client', 'provider', 'created']
+
+class ReviewSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Review
+        fields = ['id', 'reviewer', 'reviewee', 'request', 'rating', 'review']
+        read_only_fields = ['reviewer']

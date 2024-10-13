@@ -88,6 +88,7 @@ class APPLICATION_STATE():
     SENT = 'sent'
     REJECTED = 'rejected'
     ACCEPTED = 'accepted'
+    CANCELLED = 'cancelled'
 
 APPLICATION_STATE_CHOICES = [(APPLICATION_STATE.SENT, APPLICATION_STATE.SENT),
                     (APPLICATION_STATE.REJECTED, APPLICATION_STATE.REJECTED),
@@ -101,3 +102,11 @@ class Application(models.Model):
     price = models.PositiveIntegerField()
     state = models.CharField(choices=APPLICATION_STATE_CHOICES, default=APPLICATION_STATE.SENT, max_length=100)
     created = models.DateTimeField(auto_now_add=True)
+
+class Review(models.Model):
+
+    reviewer = models.ForeignKey(User, related_name='reviews_written', on_delete=models.CASCADE)
+    reviewee = models.ForeignKey(User, related_name='reviews', on_delete=models.CASCADE)
+    request = models.ForeignKey(SittingRequest, related_name='review', on_delete=models.CASCADE)
+    rating = models.PositiveSmallIntegerField()
+    review = models.TextField(null=True)
