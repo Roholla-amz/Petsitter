@@ -1,4 +1,5 @@
 from django.contrib.auth.models import User
+from django.db.models import Avg
 
 from rest_framework import serializers
 from core.models import *   
@@ -27,8 +28,17 @@ class ProfileSerializer(serializers.ModelSerializer):
         model = Profile
         fields = ['id', 'firstName', 'lastName', 'phone', 'city', 'email', 'address']
 
+
+class ReviewSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Review
+        fields = ['id', 'reviewer', 'reviewee', 'request', 'rating', 'review']
+        read_only_fields = ['reviewer']
+
 class UserSerializer(serializers.ModelSerializer):
     profile = ProfileSerializer(read_only=True)
+    reviews = ReviewSerializer(many=True)
 
     def create(self, validated_data):
         user = User.objects.create_user(**validated_data)
@@ -37,7 +47,7 @@ class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ['id', 'username', 'password', 'profile']
+        fields = ['id', 'username', 'password', 'profile', 'reviews']
         extra_kwargs = {'password': {'write_only': True}}
 
 
@@ -72,10 +82,3 @@ class JobSerializer(serializers.ModelSerializer):
     class Meta:
         model = SittingRequest
         fields = ['id', 'description', 'type', 'state', 'start', 'end', 'client', 'provider', 'created']
-
-class ReviewSerializer(serializers.ModelSerializer):
-
-    class Meta:
-        model = Review
-        fields = ['id', 'reviewer', 'reviewee', 'request', 'rating', 'review']
-        read_only_fields = ['reviewer']
